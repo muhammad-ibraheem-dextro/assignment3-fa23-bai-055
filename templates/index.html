@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assignment Submission Portal</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+            color: #222;
+        }
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 28px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        h1 {
+            margin-top: 0;
+            color: #1b365d;
+            font-size: 24px;
+            border-bottom: 2px solid #1b365d;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #1b365d;
+            font-size: 18px;
+            margin-top: 28px;
+        }
+        .form-group {
+            margin-bottom: 14px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        button {
+            background-color: #1b365d;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #274c82;
+        }
+        .error-box {
+            background-color: #fdecea;
+            border: 1px solid #e0a0a0;
+            color: #8a1f1f;
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-bottom: 18px;
+        }
+        .error-box ul {
+            margin: 6px 0 0 18px;
+            padding: 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+        th, td {
+            border: 1px solid #dcdcdc;
+            padding: 9px 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #eef2f7;
+            color: #1b365d;
+        }
+        .empty-msg {
+            color: #666;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Department Assignment Submission Portal</h1>
+
+        {% if errors %}
+        <div class="error-box">
+            <strong>Submission rejected:</strong>
+            <ul>
+                {% for err in errors %}
+                <li>{{ err }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <form action="/submit" method="POST">
+            <div class="form-group">
+                <label for="student_name">Student Name</label>
+                <input type="text" id="student_name" name="student_name"
+                       placeholder="e.g., Muhammad Ibraheem"
+                       value="{{ form_data.get('student_name', '') }}">
+            </div>
+
+            <div class="form-group">
+                <label for="reg_number">Registration Number</label>
+                <input type="text" id="reg_number" name="reg_number"
+                       placeholder="e.g., FA23-BAI-055"
+                       value="{{ form_data.get('reg_number', '') }}">
+            </div>
+
+            <div class="form-group">
+                <label for="assignment_title">Assignment Title</label>
+                <input type="text" id="assignment_title" name="assignment_title"
+                       placeholder="e.g., CSC418 Assignment 3 - Jenkins CI"
+                       value="{{ form_data.get('assignment_title', '') }}">
+            </div>
+
+            <div class="form-group">
+                <label for="submission_url">Submission URL</label>
+                <input type="text" id="submission_url" name="submission_url"
+                       placeholder="https://github.com/username/repository"
+                       value="{{ form_data.get('submission_url', '') }}">
+            </div>
+
+            <button type="submit">Submit Assignment</button>
+        </form>
+
+        <h2>Saved Submissions</h2>
+        {% if submissions %}
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Student Name</th>
+                    <th>Reg. Number</th>
+                    <th>Assignment Title</th>
+                    <th>Submission URL</th>
+                    <th>Submitted At</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in submissions %}
+                <tr>
+                    <td>{{ item.id }}</td>
+                    <td>{{ item.student_name }}</td>
+                    <td>{{ item.reg_number }}</td>
+                    <td>{{ item.assignment_title }}</td>
+                    <td><a href="{{ item.submission_url }}" target="_blank">{{ item.submission_url }}</a></td>
+                    <td>{{ item.submitted_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty-msg">No assignments have been submitted yet.</p>
+        {% endif %}
+    </div>
+</body>
+</html>
