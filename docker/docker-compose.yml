@@ -1,6 +1,6 @@
 services:
   jenkins-controller:
-    image: jenkins/jenkins:lts
+    image: jenkins/jenkins:lts-alpine
     container_name: fa23-bai-055-jenkins-controller
     restart: unless-stopped
     ports:
