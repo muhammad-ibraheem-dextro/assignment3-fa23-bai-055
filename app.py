@@ -39,7 +39,10 @@ def create_app(storage_path=None):
             errors.append("Assignment title is required.")
         if not submission_url or not submission_url.strip():
             errors.append("Submission URL is required.")
-        # Deliberate defect for Task 6: URL format validation temporarily bypassed
+        else:
+            parsed = urlparse(submission_url.strip())
+            if parsed.scheme not in ("http", "https") or not parsed.netloc or "." not in parsed.netloc:
+                errors.append("Submission URL must be a valid http or https URL.")
         return errors
 
     @app.route("/", methods=["GET"])
