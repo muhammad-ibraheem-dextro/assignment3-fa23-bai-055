@@ -1,8 +1,19 @@
 import json
 import os
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
+
+
+def get_git_commit():
+    env_commit = os.environ.get("GIT_COMMIT", "").strip()
+    if env_commit:
+        return env_commit
+    try:
+        return subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True).strip()
+    except Exception:
+        return "unknown"
 
 
 def parse_junit_xml(xml_path):
@@ -87,7 +98,7 @@ def main():
         "job_name": os.environ.get("JOB_NAME", "local"),
         "build_number": os.environ.get("BUILD_NUMBER", "0"),
         "agent_node": os.environ.get("NODE_NAME", "local"),
-        "git_commit": os.environ.get("GIT_COMMIT", "local"),
+        "git_commit": get_git_commit(),
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "status": build_status,
         **summary,

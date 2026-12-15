@@ -20,7 +20,10 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                checkout scm
+                script {
+                    def scmVars = checkout scm
+                    env.GIT_COMMIT = scmVars.GIT_COMMIT ?: ''
+                }
             }
         }
 
@@ -32,6 +35,7 @@ pipeline {
                     echo "Build Number : ${BUILD_NUMBER}"
                     echo "Agent Name   : ${NODE_NAME}"
                     echo "Workspace    : ${WORKSPACE}"
+                    echo "Git Commit   : ${GIT_COMMIT}"
                     echo "Python       : $(python3 --version)"
                     echo "=========================================="
                 '''
@@ -41,10 +45,8 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 sh '''
-                    python3 -m venv .venv
-                    . .venv/bin/activate
-                    pip install --upgrade pip
-                    pip install -r requirements.txt
+                    python3 -m venv --clear .venv
+                    .venv/bin/pip install -r requirements.txt
                 '''
             }
         }
@@ -53,10 +55,10 @@ pipeline {
             steps {
                 catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
                     sh '''
+                        rm -rf reports
                         mkdir -p reports
-                        . .venv/bin/activate
                         set +e
-                        pytest -v --junitxml=reports/junit.xml tests/ > reports/pytest_output.txt 2>&1
+                        .venv/bin/python -m pytest -v --junitxml=reports/junit.xml tests/ > reports/pytest_output.txt 2>&1
                         TEST_EXIT=$?
                         set -e
                         cat reports/pytest_output.txt
@@ -69,8 +71,7 @@ pipeline {
         stage('Generate Report') {
             steps {
                 sh '''
-                    . .venv/bin/activate
-                    python3 generate_report.py reports/junit.xml reports/test_report.json
+                    .venv/bin/python generate_report.py reports/junit.xml reports/test_report.json
                 '''
             }
         }
